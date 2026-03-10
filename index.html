@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexlayer — System Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e8e6e3;
+    --text: #1a1916;
+    --muted: #8a8680;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --yellow: #ca8a04;
+    --yellow-bg: #fefce8;
+    --yellow-border: #fef08a;
+    --accent: #2563eb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-mark {
+    width: 28px; height: 28px;
+    background: var(--text);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo-mark svg { width: 16px; height: 16px; fill: white; }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .nav-links a { text-decoration: none; color: inherit; }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-right {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* HERO */
+  .hero {
+    padding: 56px 40px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .global-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 24px;
+    transition: all 0.4s;
+  }
+
+  .global-status.ok {
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid var(--green-border);
+  }
+
+  .global-status.degraded {
+    background: var(--yellow-bg);
+    color: var(--yellow);
+    border: 1px solid var(--yellow-border);
+  }
+
+  .global-status.down {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse-green 2s ease-in-out infinite;
+  }
+
+  .global-status.down .status-dot { animation: pulse-red 0.8s ease-in-out infinite; }
+
+  @keyframes pulse-green {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.8px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero p {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  #last-updated {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 16px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  /* METRIC CARDS */
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+
+  .metric-card .metric-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .metric-card .metric-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -1px;
+    color: var(--text);
+  }
+
+  .metric-card .metric-value.ok { color: var(--green); }
+  .metric-card .metric-value.warn { color: var(--yellow); }
+  .metric-card .metric-value.bad { color: var(--red); }
+
+  /* SERVICES */
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .services {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .service-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .service-row:last-child { border-bottom: none; }
+  .service-row:hover { background: var(--bg); }
+
+  .service-info { display: flex; align-items: center; gap: 12px; }
+
+  .service-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+
+  .service-name { font-size: 14px; font-weight: 500; }
+  .service-desc { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .service-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  .service-status.ok { background: var(--green-bg); color: var(--green); }
+  .service-status.down { background: var(--red-bg); color: var(--red); }
+  .service-status.loading { background: var(--bg); color: var(--muted); }
+
+  .service-latency {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .service-right { display: flex; align-items: center; gap: 16px; }
+
+  /* UPTIME BARS */
+  .uptime-section { margin-bottom: 32px; }
+
+  .uptime-bar-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 8px;
+  }
+
+  .uptime-bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .uptime-bar-name { font-size: 13px; font-weight: 500; }
+  .uptime-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .uptime-bar-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .uptime-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  .uptime-bar-fill.partial { background: var(--yellow); }
+
+  /* INCIDENT BANNER */
+  #incident-banner {
+    display: none;
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+
+  #incident-banner.visible { display: block; }
+
+  .incident-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .incident-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .incident-body { font-size: 13px; color: #7f1d1d; line-height: 1.6; }
+
+  #incident-timer {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--red);
+    margin-top: 10px;
+  }
+
+  /* CRASH BTN — discreet admin area */
+  .admin-zone {
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 48px;
+  }
+
+  .admin-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .admin-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+
+  .btn-crash {
+    padding: 9px 20px;
+    border: 1px solid var(--red-border);
+    background: var(--red-bg);
+    color: var(--red);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-crash:hover { background: #fee2e2; }
+  .btn-crash:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/></svg>
+    </div>
+    Nexlayer
+  </div>
+  <ul class="nav-links">
+    <li><a href="#">Products</a></li>
+    <li><a href="#">Docs</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#" style="color:var(--accent)">Status</a></li>
+  </ul>
+  <div class="nav-right">Subscribe to updates</div>
+</nav>
+
+<div class="hero">
+  <div class="global-status ok" id="global-badge">
+    <span class="status-dot"></span>
+    <span id="global-text">All systems operational</span>
+  </div>
+  <h1 id="hero-title">Nexlayer System Status</h1>
+  <p>Real-time monitoring for all Nexlayer infrastructure and services.</p>
+  <div id="last-updated">Last checked: —</div>
+</div>
+
+<main>
+
+  <!-- INCIDENT BANNER -->
+  <div id="incident-banner">
+    <div class="incident-header">
+      <div class="incident-title">
+        🔴 Active Incident — API Degradation
+      </div>
+    </div>
+    <div class="incident-body">
+      We are experiencing elevated error rates on our core API gateway. Our engineering team has been paged and is investigating. Users may experience timeouts or 503 responses.
+    </div>
+    <div id="incident-timer">—</div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">API Latency</div>
+      <div class="metric-value ok" id="latency-display">— ms</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Uptime (30d)</div>
+      <div class="metric-value ok" id="uptime-display">99.98%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Incidents (30d)</div>
+      <div class="metric-value" id="incidents-display">2</div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <div class="section-title">Services</div>
+  <div class="services" id="services-list">
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-icon">⚡</div>
+        <div>
+          <div class="service-name">API Gateway</div>
+          <div class="service-desc">Core REST & GraphQL endpoints</div>
+        </div>
+      </div>
+      <div class="service-right">
+        <div class="service-latency" id="svc-api-lat">— ms</div>
+        <div class="service-status ok" id="svc-api">
+          <span>Operational</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-icon">🗄️</div>
+        <div>
+          <div class="service-name">Database Cluster</div>
+          <div class="service-desc">Primary read/write replicas</div>
+        </div>
+      </div>
+      <div class="service-right">
+        <div class="service-latency">12 ms</div>
+        <div class="service-status ok">Operational</div>
+      </div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-icon">🔐</div>
+        <div>
+          <div class="service-name">Auth Service</div>
+          <div class="service-desc">OAuth 2.0, SSO, API keys</div>
+        </div>
+      </div>
+      <div class="service-right">
+        <div class="service-latency">34 ms</div>
+        <div class="service-status ok">Operational</div>
+      </div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-icon">📦</div>
+        <div>
+          <div class="service-name">Object Storage</div>
+          <div class="service-desc">File uploads & CDN delivery</div>
+        </div>
+      </div>
+      <div class="service-right">
+        <div class="service-latency">89 ms</div>
+        <div class="service-status ok">Operational</div>
+      </div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-icon">📬</div>
+        <div>
+          <div class="service-name">Webhooks & Events</div>
+          <div class="service-desc">Real-time event delivery</div>
+        </div>
+      </div>
+      <div class="service-right">
+        <div class="service-latency">— ms</div>
+        <div class="service-status ok">Operational</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- UPTIME BARS -->
+  <div class="uptime-section">
+    <div class="section-title">90-day uptime</div>
+    <div class="uptime-bar-row">
+      <div class="uptime-bar-header">
+        <span class="uptime-bar-name">API Gateway</span>
+        <span class="uptime-pct" id="bar1-pct">99.98%</span>
+      </div>
+      <div class="uptime-bar-track"><div class="uptime-bar-fill" id="bar1" style="width:99.98%"></div></div>
+    </div>
+    <div class="uptime-bar-row">
+      <div class="uptime-bar-header">
+        <span class="uptime-bar-name">Auth Service</span>
+        <span class="uptime-pct">100%</span>
+      </div>
+      <div class="uptime-bar-track"><div class="uptime-bar-fill" style="width:100%"></div></div>
+    </div>
+    <div class="uptime-bar-row">
+      <div class="uptime-bar-header">
+        <span class="uptime-bar-name">Database Cluster</span>
+        <span class="uptime-pct">99.95%</span>
+      </div>
+      <div class="uptime-bar-track"><div class="uptime-bar-fill partial" style="width:99.95%"></div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="admin-zone">
+    <div class="admin-label">⚙ Simulation Controls</div>
+    <div class="admin-desc">Trigger a simulated service outage for load testing purposes. The server will respond with HTTP 503 for 30 seconds across all endpoints.</div>
+    <button class="btn-crash" id="crash-btn" onclick="triggerCrash()">Trigger Outage (30s)</button>
+  </div>
+
+</main>
+
+<footer>
+  <span>© 2025 Nexlayer Technologies, Inc.</span>
+  <span>Incident history · Subscribe · API</span>
+</footer>
+
+<script>
+  async function ping() {
+    const t0 = Date.now();
+    try {
+      const res = await fetch('/status');
+      const lat = Date.now() - t0;
+
+      document.getElementById('latency-display').textContent = lat + ' ms';
+      document.getElementById('svc-api-lat').textContent = lat + ' ms';
+      document.getElementById('latency-display').className =
+        'metric-value ' + (lat < 200 ? 'ok' : lat < 600 ? 'warn' : 'bad');
+
+      res.ok ? setOnline() : setOffline();
+    } catch {
+      document.getElementById('latency-display').textContent = '— ms';
+      setOffline();
+    }
+
+    const t = new Date();
+    document.getElementById('last-updated').textContent =
+      'Last checked: ' + t.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function setOnline() {
+    document.getElementById('global-badge').className = 'global-status ok';
+    document.getElementById('global-text').textContent = 'All systems operational';
+    document.getElementById('hero-title').textContent = 'Nexlayer System Status';
+    document.getElementById('svc-api').className = 'service-status ok';
+    document.getElementById('svc-api').textContent = 'Operational';
+    document.getElementById('incident-banner').classList.remove('visible');
+    document.getElementById('bar1').className = 'uptime-bar-fill';
+    document.getElementById('incident-timer').textContent = '';
+  }
+
+  function setOffline() {
+    document.getElementById('global-badge').className = 'global-status down';
+    document.getElementById('global-text').textContent = 'Service disruption detected';
+    document.getElementById('hero-title').textContent = 'Nexlayer — Active Incident';
+    document.getElementById('svc-api').className = 'service-status down';
+    document.getElementById('svc-api').textContent = 'Disrupted';
+    document.getElementById('incident-banner').classList.add('visible');
+    document.getElementById('bar1').className = 'uptime-bar-fill partial';
+  }
+
+  async function triggerCrash() {
+    const btn = document.getElementById('crash-btn');
+    btn.disabled = true;
+    btn.textContent = 'Outage triggered…';
+    try { await fetch('/crash', { method: 'POST' }); } catch {}
+    setTimeout(() => { btn.disabled = false; btn.textContent = 'Trigger Outage (30s)'; }, 32000);
+  }
+
+  setInterval(ping, 2000);
+  ping();
+</script>
+</body>
+</html>
